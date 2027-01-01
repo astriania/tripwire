@@ -61,7 +61,9 @@ function random_str(
     return $str;
 }
 
-function doLogin(&$output, $account, $esi, $mysql, $ip, $username, $method) {
+function doLogin(&$output, $account, $esi, $mysql, $ip, $method) {
+	$username = $account->username;
+	
 	if ($account->ban == 1) {
 		// Log the attempt
 		login_history($ip, $username, $method, 'fail');
@@ -169,7 +171,7 @@ if ($mode == 'login') {
 
 					// Log the attempt
 					login_history($ip, $username, $method, 'fail');
-				} else if($error = doLogin($output, $account, $esi, $mysql, $ip, $username, $method)) {
+				} else if($error = doLogin($output, $account, $esi, $mysql, $ip, $method)) {
 					$output['field'] = 'username';
 					$output['error'] = $error;
 				} else {	// successfully started session
@@ -207,7 +209,7 @@ if ($mode == 'login') {
 			$stmt->execute();
 
 			if ($account = $stmt->fetchObject()) {
-				if($error = doLogin($output, $account, $esi, $mysql, $ip, $username, $method)) {
+				if($error = doLogin($output, $account, $esi, $mysql, $ip, $method)) {
 					header('Location: ./?error=login-unknown#login#sso');
 					header('X-Login-Error: ' . $error);
 					exit();
@@ -301,7 +303,7 @@ if ($mode == 'login') {
 		$stmt->execute();
 
 		if ($account = $stmt->fetchObject()) {
-			if($error = doLogin($output, $account, $esi, $mysql, $ip, $username, $method)) {
+			if($error = doLogin($output, $account, $esi, $mysql, $ip, $method)) {
 				$output['field'] = 'username';
 				$output['error'] = $error;			
 			}
